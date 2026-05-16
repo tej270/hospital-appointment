@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Page header -->
+<div class="d-flex align-items-center justify-content-between mb-2">
+  <div>
+    <div class="section-title">Admin Dashboard</div>
+    <div class="section-subtitle">Hospital overview — {{ current_user.name }}</div>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin_dashboard') }}">
+    <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+  </a>
+</div>
+
+<!-- Stat cards -->
+<div class="row g-2 mb-2">
+  <div class="col-2">
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <div><div class="stat-card-val">{{ depts|length }}</div><div class="stat-card-lbl">Departments</div></div>
+        <div class="stat-card-icon ic-teal"><i class="bi bi-hospital-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-2">
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <div><div class="stat-card-val">{{ doctors|length }}</div><div class="stat-card-lbl">Doctors</div></div>
+        <div class="stat-card-icon ic-blue"><i class="bi bi-person-badge-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-2">
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <div><div class="stat-card-val">{{ rooms|length }}</div><div class="stat-card-lbl">Rooms</div></div>
+        <div class="stat-card-icon ic-purple"><i class="bi bi-building-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-2">
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <div><div class="stat-card-val">{{ patients|length }}</div><div class="stat-card-lbl">Patients</div></div>
+        <div class="stat-card-icon ic-green"><i class="bi bi-people-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-2">
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <div><div class="stat-card-val">{{ total_appointments }}</div><div class="stat-card-lbl">Total Appts</div></div>
+        <div class="stat-card-icon ic-amber"><i class="bi bi-calendar-check-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-2">
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <div><div class="stat-card-val">{{ total_completed }}</div><div class="stat-card-lbl">Completed</div></div>
+        <div class="stat-card-icon ic-teal"><i class="bi bi-check-circle-fill"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main grid -->
+<div class="row g-2" style="height:calc(100vh - 195px);">
+
+  <!-- LEFT: Appointment overview + Doctor table -->
+  <div class="col-lg-8 h-100 d-flex flex-column gap-2">
+
+    <!-- Appointment status bars -->
+    <div class="card">
+      <div class="card-header-clean">
+        <h5><i class="bi bi-bar-chart-fill me-1" style="color:var(--accent);"></i>Appointment Overview</h5>
+        <div class="d-flex gap-2" style="font-size:.65rem;">
+          <span class="badge badge-green">{{ total_completed }} Done</span>
+          <span class="badge badge-amber">{{ total_booked }} Booked</span>
+          <span class="badge badge-grey">{{ total_cancelled }} Cancelled</span>
+        </div>
+      </div>
+      {% set grand = total_appointments if total_appointments > 0 else 1 %}
+      <div class="card-body-pad">
+        <div class="d-flex flex-column gap-2">
+          <div>
+            <div class="d-flex justify-content-between" style="font-size:.71rem;margin-bottom:2px;">
+              <span class="text-muted">Completed</span><span class="fw-semibold" style="color:#16a34a;">{{ total_completed }}</span>
+            </div>
+            <div class="progress progress-thin">
+              <div id="bar-done" class="progress-bar bg-success" data-pct="{{ ((total_completed / grand) * 100) | round | int }}"></div>
+            </div>
+          </div>
+          <div>
+            <div class="d-flex justify-content-between" style="font-size:.71rem;margin-bottom:2px;">
+              <span class="text-muted">Booked</span><span class="fw-semibold" style="color:#d97706;">{{ total_booked }}</span>
+            </div>
+            <div class="progress progress-thin">
+              <div id="bar-booked" class="progress-bar" style="background:#f59e0b;" data-pct="{{ ((total_booked / grand) * 100) | round | int }}"></div>
+            </div>
+          </div>
+          <div>
+            <div class="d-flex justify-content-between" style="font-size:.71rem;margin-bottom:2px;">
+              <span class="text-muted">Cancelled</span><span class="fw-semibold" style="color:#475569;">{{ total_cancelled }}</span>
+            </div>
+            <div class="progress progress-thin">
+              <div id="bar-cancelled" class="progress-bar bg-secondary" data-pct="{{ ((total_cancelled / grand) * 100) | round | int }}"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script>
+        document.querySelectorAll('.progress-bar[data-pct]').forEach(function(el) {
+          el.style.width = el.getAttribute('data-pct') + '%';
+        });
+      </script>
+    </div>
+
+    <!-- Doctor performance table -->
+    <div class="card flex-grow-1" style="overflow:hidden;">
+      <div class="card-header-clean">
+        <h5><i class="bi bi-star-fill me-1" style="color:var(--accent);"></i>Doctor Performance</h5>
+        <span class="badge badge-teal">{{ ratings_report|length }} doctors</span>
+      </div>
+      <div class="table-responsive" style="max-height:calc(100% - 38px);overflow:hidden;">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Doctor</th><th>Dept</th>
+              <th class="text-center">Done</th>
+              <th class="text-center">Rating</th>
+              <th class="text-center">Reviews</th>
+              <th class="text-center">Fee</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in ratings_report[:6] %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-1">
+                  <div style="width:22px;height:22px;border-radius:50%;background:rgba(43,191,179,.14);
+                       color:#0a9e92;display:grid;place-items:center;font-weight:700;font-size:.7rem;flex-shrink:0;">
+                    {{ row.doctor.name[0].upper() }}
+                  </div>
+                  <div class="fw-semibold" style="font-size:.75rem;">{{ row.doctor.name }}</div>
+                </div>
+              </td>
+              <td>{{ row.doctor.department.name if row.doctor.department else "—" }}</td>
+              <td class="text-center"><span class="badge badge-green">{{ row.completed }}</span></td>
+              <td class="text-center">
+                {% if row.avg_rating %}<span class="text-warning">★</span><strong>{{ row.avg_rating }}</strong>
+                {% else %}<span class="text-muted">—</span>{% endif %}
+              </td>
+              <td class="text-center text-muted">{{ row.review_count }}</td>
+              <td class="text-center fw-semibold">
+                {% if row.doctor.consultation_fee %}₹{{ "%.0f"|format(row.doctor.consultation_fee) }}
+                {% else %}<span class="text-muted">—</span>{% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-3">No doctors yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Quick actions + lists -->
+  <div class="col-lg-4 h-100 d-flex flex-column gap-2">
+
+    <!-- Quick Actions forms -->
+    <div class="card">
+      <div class="card-header-clean"><h5>Quick Actions</h5></div>
+      <div class="card-body-pad d-flex flex-column gap-1">
+        <form method="post" action="{{ url_for('admin_create_department') }}" class="d-flex gap-1">
+          <input class="form-control" name="name" placeholder="New department…" required>
+          <button class="btn btn-accent" type="submit"><i class="bi bi-plus-lg"></i></button>
+        </form>
+        <form method="post" action="{{ url_for('admin_create_room') }}" class="d-flex gap-1">
+          <input class="form-control" name="name" placeholder="Room name…" required>
+          <select class="form-select" name="department_id" style="max-width:110px;" required>
+            {% for d in depts %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-accent" type="submit"><i class="bi bi-plus-lg"></i></button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Departments list -->
+    <div class="card">
+      <div class="card-header-clean">
+        <h5><i class="bi bi-hospital me-1" style="color:var(--accent);"></i>Departments</h5>
+        <span class="badge badge-teal">{{ depts|length }}</span>
+      </div>
+      <div>
+        {% for d in depts[:4] %}
+        <div class="d-flex align-items-center gap-2 px-3 py-1 border-bottom" style="font-size:.76rem;">
+          <div class="stat-card-icon ic-teal" style="width:22px;height:22px;font-size:.7rem;flex-shrink:0;">
+            <i class="bi bi-hospital-fill"></i>
+          </div>
+          <span class="flex-grow-1 fw-medium">{{ d.name }}</span>
+        </div>
+        {% else %}
+        <p class="text-muted small p-2 mb-0">No departments yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Doctors list -->
+    <div class="card flex-grow-1" style="overflow:hidden;">
+      <div class="card-header-clean">
+        <h5><i class="bi bi-person-badge me-1" style="color:var(--accent);"></i>Doctors</h5>
+        <span class="badge badge-blue">{{ doctors|length }}</span>
+      </div>
+      <div>
+        {% for doc in doctors[:4] %}
+        <div class="d-flex align-items-center gap-2 px-3 py-1 border-bottom" style="font-size:.76rem;">
+          <div style="width:24px;height:24px;border-radius:50%;background:rgba(59,130,246,.12);
+               color:#2563eb;display:grid;place-items:center;font-weight:700;font-size:.7rem;flex-shrink:0;">
+            {{ doc.name[0].upper() }}
+          </div>
+          <div class="flex-grow-1">
+            <div class="fw-semibold">{{ doc.name }}</div>
+            <div style="font-size:.65rem;color:var(--muted);">{{ doc.specialty or "—" }} · {{ doc.department.name if doc.department else "—" }}</div>
+          </div>
+          <form method="post" action="{{ url_for('admin_delete_user', user_id=doc.id) }}">
+            <button class="btn btn-sm" style="padding:1px 6px;font-size:.65rem;color:#dc2626;border:1px solid rgba(239,68,68,.3);"
+              onclick="return confirm('Delete {{ doc.name }}?')">
+              <i class="bi bi-trash"></i>
+            </button>
+          </form>
+        </div>
+        {% else %}
+        <p class="text-muted small p-2 mb-0">No doctors yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll('.progress-bar[data-pct]').forEach(function(el) {
+    el.style.width = el.dataset.pct + '%';
+  });
+</script>
+{% endblock %}

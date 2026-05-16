@@ -1,0 +1,565 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  /* Re-use auth-shell styles from login.html inline here */
+  .auth-shell {
+    min-height: calc(100vh - 60px);
+    display: flex;
+    align-items: stretch;
+  }
+
+  .auth-left {
+    flex: 0 0 36%;
+    background: linear-gradient(160deg, #0d1b2a 0%, #112236 40%, #0a2e35 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .auth-left::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 350px;
+    height: 350px;
+    background: radial-gradient(circle, rgba(43, 191, 179, 0.14) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .auth-left::after {
+    content: '';
+    position: absolute;
+    bottom: -80px;
+    left: -60px;
+    width: 280px;
+    height: 280px;
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.07) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .auth-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 44px;
+    text-decoration: none;
+    position: relative;
+    z-index: 1;
+  }
+
+  .auth-logo-icon {
+    width: 44px;
+    height: 44px;
+    background: #2bbfb3;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 1.2rem;
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(43, 191, 179, 0.35);
+  }
+
+  .auth-logo-text {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+
+  .auth-logo-text span {
+    color: #2bbfb3;
+  }
+
+  .auth-left-heading {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .auth-left-sub {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.6);
+    line-height: 1.75;
+    margin-bottom: 36px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .auth-feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .auth-feature-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .auth-feature-dot {
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    border-radius: 50%;
+    background: rgba(43, 191, 179, 0.18);
+    display: grid;
+    place-items: center;
+    color: #2bbfb3;
+    font-size: 0.78rem;
+  }
+
+  /* Right panel */
+  .auth-right {
+    flex: 1;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 48px 64px;
+    position: relative;
+    overflow-y: auto;
+  }
+
+  .auth-home-link {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    display: grid;
+    place-items: center;
+    color: #64748b;
+    text-decoration: none;
+    transition: all 0.2s;
+    font-size: 0.95rem;
+  }
+
+  .auth-home-link:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+  }
+
+  .auth-form-wrap {
+    max-width: 560px;
+    width: 100%;
+  }
+
+  .auth-form-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.03em;
+    margin-bottom: 4px;
+  }
+
+  .auth-form-subtitle {
+    font-size: 0.875rem;
+    color: #64748b;
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  .auth-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+    letter-spacing: 0.01em;
+  }
+
+  .auth-input-wrap {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 10px;
+    background: #f9fafb;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    overflow: hidden;
+  }
+
+  .auth-input-wrap:focus-within {
+    border-color: #2bbfb3;
+    box-shadow: 0 0 0 3px rgba(43, 191, 179, 0.12);
+    background: #fff;
+  }
+
+  .auth-input-icon {
+    padding: 0 12px;
+    color: #9ca3af;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .auth-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 10px 0;
+    font-size: 0.875rem;
+    color: #1e293b;
+    outline: none;
+    font-family: inherit;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .auth-input::placeholder {
+    color: #c4c9d4;
+  }
+
+  .auth-input-toggle {
+    background: none;
+    border: none;
+    padding: 0 12px;
+    color: #9ca3af;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: color 0.2s;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    line-height: 1;
+  }
+
+  .auth-input-toggle:hover {
+    color: #2bbfb3;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .form-grid .full-col {
+    grid-column: 1 / -1;
+  }
+
+  .mb-14 {
+    margin-bottom: 14px;
+  }
+
+  /* Doctor-only section */
+  .doctor-section {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+
+  .doctor-section-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #16a34a;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .doctor-inner-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .btn-auth {
+    width: 100%;
+    padding: 13px;
+    background: #0d1b2a;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    margin-top: 8px;
+    letter-spacing: 0.01em;
+  }
+
+  .btn-auth:hover {
+    background: #112236;
+    transform: translateY(-1px);
+  }
+
+  .auth-switch {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 0.875rem;
+    color: #6b7280;
+  }
+
+  .auth-switch a {
+    color: #0d1b2a;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .auth-switch a:hover {
+    color: #2bbfb3;
+  }
+
+  .flash-area {
+    margin-bottom: 16px;
+  }
+
+  .flash-msg {
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    margin-bottom: 6px;
+  }
+
+  .flash-danger {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+  }
+
+  .flash-success {
+    background: #f0fdf4;
+    color: #16a34a;
+    border: 1px solid #bbf7d0;
+  }
+
+  .flash-info {
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+  }
+
+  .flash-warning {
+    background: #fffbeb;
+    color: #d97706;
+    border: 1px solid #fde68a;
+  }
+
+  select.auth-input {
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    .auth-left {
+      display: none;
+    }
+
+    .auth-right {
+      padding: 40px 24px;
+    }
+
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .doctor-inner-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="auth-shell">
+  <!-- Left Panel -->
+  <div class="auth-left">
+    <a href="{{ url_for('home') }}" class="auth-logo">
+      <div class="auth-logo-icon">
+        <i class="bi bi-hospital2"></i>
+      </div>
+      <span class="auth-logo-text">Medi<span>Hub</span></span>
+    </a>
+
+    <h2 class="auth-left-heading">Create Your<br>Account</h2>
+    <p class="auth-left-sub">
+      Join MediHub for better healthcare management. Patients, doctors, and administrators welcome.
+    </p>
+
+    <div class="auth-feature-list">
+      <div class="auth-feature-item">
+        <div class="auth-feature-dot"><i class="bi bi-calendar2-check"></i></div>
+        Book appointments instantly
+      </div>
+      <div class="auth-feature-item">
+        <div class="auth-feature-dot"><i class="bi bi-file-medical"></i></div>
+        Digital medical records
+      </div>
+      <div class="auth-feature-item">
+        <div class="auth-feature-dot"><i class="bi bi-shield-lock"></i></div>
+        Secure & private data
+      </div>
+      <div class="auth-feature-item">
+        <div class="auth-feature-dot"><i class="bi bi-clipboard2-pulse"></i></div>
+        Prescriptions & diagnoses
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="auth-right">
+    <a href="{{ url_for('home') }}" class="auth-home-link" title="Back to Home">
+      <i class="bi bi-house-fill"></i>
+    </a>
+
+    <div class="auth-form-wrap">
+      <!-- Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=True) %}
+      {% if messages %}
+      <div class="flash-area">
+        {% for category, msg in messages %}
+        <div class="flash-msg flash-{{ category }}">
+          <i class="bi bi-info-circle me-1"></i>{{ msg }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+
+      <div class="auth-form-title">Create Account</div>
+      <div class="auth-form-subtitle">Join MediHub for better healthcare management.</div>
+
+      <form method="post" novalidate>
+        <!-- Role + Name row -->
+        <div class="form-grid">
+          <div>
+            <label class="auth-label" for="roleSelect">I am a</label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon"><i class="bi bi-person-badge"></i></span>
+              <select class="auth-input" name="role" id="roleSelect" required>
+                <option value="patient">Patient</option>
+                <option value="doctor">Doctor</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="auth-label" for="regName">Full Name *</label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon"><i class="bi bi-person"></i></span>
+              <input class="auth-input" id="regName" name="name" type="text" placeholder="Your full name" required />
+            </div>
+          </div>
+        </div>
+
+        <!-- Email row -->
+        <div class="mb-14">
+          <label class="auth-label" for="regEmail">Email Address *</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon"><i class="bi bi-envelope"></i></span>
+            <input class="auth-input" id="regEmail" name="email" type="email" placeholder="you@example.com" required
+              pattern="[a-zA-Z0-9_.+\-]+@[a-zA-Z0-9\-]+\.[a-zA-Z0-9\-.]+" title="Please enter a valid email address" />
+          </div>
+        </div>
+
+        <!-- Password + Phone row -->
+        <div class="form-grid">
+          <div>
+            <label class="auth-label" for="regPassword">Password *</label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon"><i class="bi bi-lock"></i></span>
+              <input class="auth-input" id="regPassword" name="password" type="password" placeholder="Create a password"
+                required />
+              <button type="button" class="auth-input-toggle" onclick="togglePassword('regPassword', this)"
+                title="Show/hide password">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="auth-label" for="regPhone">Phone (optional)</label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon"><i class="bi bi-telephone"></i></span>
+              <input class="auth-input" id="regPhone" name="phone" type="tel" placeholder="+91xxxxxxxxxx" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Doctor-only fields -->
+        <div class="doctor-section" id="doctorSection" style="display:none;">
+          <div class="doctor-section-title">
+            <i class="bi bi-person-badge-fill"></i> Doctor Details
+          </div>
+          <div class="doctor-inner-grid">
+            <div>
+              <label class="auth-label" for="regSpecialty">Specialty *</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-icon"><i class="bi bi-heart-pulse"></i></span>
+                <input class="auth-input" id="regSpecialty" name="specialty" type="text"
+                  placeholder="e.g. Cardiology" />
+              </div>
+            </div>
+            <div>
+              <label class="auth-label" for="regQualification">Qualification *</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-icon"><i class="bi bi-mortarboard"></i></span>
+                <input class="auth-input" id="regQualification" name="qualification" type="text"
+                  placeholder="e.g. MBBS, MD" />
+              </div>
+            </div>
+            <div>
+              <label class="auth-label" for="regDept">Department *</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-icon"><i class="bi bi-hospital"></i></span>
+                <select class="auth-input" id="regDept" name="department_id">
+                  <option value="">Select Dept.</option>
+                  {% for d in depts %}
+                  <option value="{{ d.id }}">{{ d.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="auth-label" for="regFee">Consultation Fee (₹)</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-icon"><i class="bi bi-currency-rupee"></i></span>
+                <input class="auth-input" id="regFee" name="consultation_fee" type="number" min="0" step="0.01"
+                  placeholder="e.g. 500" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-auth">
+          <i class="bi bi-check2-circle me-1"></i> Create Account
+        </button>
+      </form>
+
+      <div class="auth-switch">
+        Already have an account? <a href="{{ url_for('login') }}">Sign In</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const roleSelect = document.getElementById('roleSelect');
+  const doctorSection = document.getElementById('doctorSection');
+
+  function toggleDoctorFields() {
+    doctorSection.style.display = roleSelect.value === 'doctor' ? 'block' : 'none';
+  }
+
+  roleSelect.addEventListener('change', toggleDoctorFields);
+  toggleDoctorFields();
+</script>
+{% endblock %}

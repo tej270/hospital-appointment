@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Failed Test Cases Report</title>
+    <!-- Using Google Fonts to match the design -->
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #d94c8e;
+            --text-blue: #405b7a;
+            --fail-red: #d94c8e; /* The FAIL text looks similar to the header pink/red */
+            --bg-glass-1: rgba(255, 255, 255, 0.45);
+            --bg-glass-2: rgba(230, 240, 250, 0.45);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #fceef5; /* Fallback */
+            /* Creating an abstract gradient background to mimic the cyber/shield background */
+            background: linear-gradient(135deg, rgba(235,242,255,1) 0%, rgba(250,235,245,1) 50%, rgba(225,240,255,1) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Abstract glowing shield/circuit background effects */
+        .bg-glow-1 {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+        }
+
+        .bg-shield {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 350px;
+            /* Mimic the shield and padlock roughly using pseudo elements or an SVG background */
+            background: url('data:image/svg+xml;utf8,<svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120"><path d="M50 5 L90 20 L90 60 C90 90 50 115 50 115 C50 115 10 90 10 60 L10 20 Z" stroke="rgba(255,150,180,0.3)" stroke-width="2"/><circle cx="50" cy="55" r="15" fill="rgba(255,255,255,0.4)"/><rect x="42" y="65" width="16" height="20" rx="3" fill="rgba(255,255,255,0.4)"/></svg>') no-repeat center center;
+            background-size: contain;
+            opacity: 0.6;
+            z-index: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            z-index: 10;
+            padding: 40px;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Lora', serif;
+            color: var(--primary-pink);
+            font-size: 3rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: var(--text-blue);
+            font-size: 1.05rem;
+            margin-bottom: 40px;
+            font-weight: 400;
+        }
+
+        .test-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .test-table th {
+            font-family: 'Lora', serif;
+            color: var(--primary-pink);
+            font-size: 1.25rem;
+            font-weight: 500;
+            text-align: left;
+            padding: 20px 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .test-table td {
+            padding: 20px 25px;
+            color: var(--text-blue);
+            font-size: 1rem;
+            font-weight: 400;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .test-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Alternating row colors with glassmorphism */
+        .test-table tr:nth-child(odd) td {
+            background: var(--bg-glass-1);
+        }
+
+        .test-table tr:nth-child(even) td {
+            background: var(--bg-glass-2);
+        }
+
+        .fail-text {
+            color: var(--fail-red);
+            font-weight: 600;
+        }
+
+        .fail-reason {
+            color: #5c7b9e;
+            font-size: 0.95rem;
+        }
+
+        /* Subtle glowing dots and circuits */
+        .circuit-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 80% 20%, rgba(217, 76, 142, 0.08) 0%, transparent 20%),
+                radial-gradient(circle at 20% 80%, rgba(64, 91, 122, 0.08) 0%, transparent 20%);
+            z-index: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="circuit-lines"></div>
+    <div class="bg-glow-1"></div>
+    <div class="bg-shield"></div>
+
+    <div class="container">
+        <h1>Failed Test Cases</h1>
+        <div class="subtitle">Identified critical vulnerabilities and areas requiring immediate attention during testing.</div>
+
+        <table class="test-table">
+            <thead>
+                <tr>
+                    <th>TC</th>
+                    <th>Test Description</th>
+                    <th>Input</th>
+                    <th>Expected Output</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>TC18</td>
+                    <td>User Registration – weak password</td>
+                    <td>Password: "123"</td>
+                    <td>400 Bad Request: Password too weak</td>
+                    <td><span class="fail-text">FAIL</span> <span class="fail-reason">(weak validation allowed)</span></td>
+                </tr>
+                <tr>
+                    <td>TC19</td>
+                    <td>Medical Profile Upload – corrupted PDF</td>
+                    <td>Damaged PDF file</td>
+                    <td>400 Bad Request: Invalid file</td>
+                    <td><span class="fail-text">FAIL</span> <span class="fail-reason">(processing crash)</span></td>
+                </tr>
+                <tr>
+                    <td>TC20</td>
+                    <td>Session timeout not enforced</td>
+                    <td>Inactive user accessing protected route</td>
+                    <td>401 Unauthorized: Session expired</td>
+                    <td><span class="fail-text">FAIL</span> <span class="fail-reason">(session still active)</span></td>
+                </tr>
+                <tr>
+                    <td>TC21</td>
+                    <td>Role guard – token tampering</td>
+                    <td>Modified session cookie</td>
+                    <td>401 Unauthorized: Invalid token</td>
+                    <td><span class="fail-text">FAIL</span> <span class="fail-reason">(token validation issue)</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

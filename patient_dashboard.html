@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Page header -->
+<div class="d-flex align-items-center justify-content-between mb-2">
+  <div>
+    <div class="section-title">
+      Welcome, <span style="color:var(--accent);">{{ current_user.name.split()[0] }}</span> 👋
+    </div>
+    <div class="section-subtitle">Your health summary at a glance.</div>
+  </div>
+  <a class="btn btn-accent btn-sm" href="{{ url_for('patient_departments') }}">
+    <i class="bi bi-plus-lg me-1"></i>Book Appointment
+  </a>
+</div>
+
+<!-- Stat cards -->
+<div class="row g-2 mb-2">
+  <div class="col-3">
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <div>
+          <div class="stat-card-val">{{ total_appts }}</div>
+          <div class="stat-card-lbl">Total</div>
+        </div>
+        <div class="stat-card-icon ic-blue"><i class="bi bi-calendar-check-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-3">
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <div>
+          <div class="stat-card-val">{{ completed_appts }}</div>
+          <div class="stat-card-lbl">Completed</div>
+        </div>
+        <div class="stat-card-icon ic-green"><i class="bi bi-check-circle-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-3">
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <div>
+          <div class="stat-card-val">{{ upcoming|length }}</div>
+          <div class="stat-card-lbl">Upcoming</div>
+        </div>
+        <div class="stat-card-icon ic-amber"><i class="bi bi-clock-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-3">
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <div>
+          <div class="stat-card-val">{{ "✓" if medical_history else "—" }}</div>
+          <div class="stat-card-lbl">Med Profile</div>
+        </div>
+        <div class="stat-card-icon ic-teal"><i class="bi bi-file-medical-fill"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main grid -->
+<div class="row g-2" style="height:calc(100vh - 195px);">
+
+  <!-- LEFT: Upcoming appointments -->
+  <div class="col-lg-7 h-100">
+    <div class="card h-100" style="overflow:hidden;">
+      <div class="card-header-clean">
+        <h5><i class="bi bi-calendar-event-fill me-1" style="color:var(--accent);"></i>Upcoming Appointments</h5>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('my_appointments') }}">View all</a>
+      </div>
+      <div class="card-body-pad">
+        {% if not upcoming %}
+        <div class="text-center py-3">
+          <div style="font-size:1.8rem;margin-bottom:4px;">🗓️</div>
+          <div class="text-muted small">No upcoming appointments.</div>
+          <a class="btn btn-accent btn-sm mt-2" href="{{ url_for('patient_departments') }}">Book Now</a>
+        </div>
+        {% else %}
+        {% for a in upcoming[:4] %}
+        <div class="appt-item">
+          <div class="appt-date-box">
+            <div class="day">{{ a.start_dt.day }}</div>
+            <div class="mon">{{ a.start_dt.strftime("%b") }}</div>
+          </div>
+          <div class="appt-info">
+            <div class="title">Dr. {{ a.doctor.name }}</div>
+            <div class="sub"><i class="bi bi-clock me-1"></i>{{ a.start_dt.strftime("%H:%M") }} · {{ a.department.name }}</div>
+          </div>
+          <span class="badge badge-green" style="font-size:.62rem;">{{ a.status }}</span>
+        </div>
+        {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Quick links + medical summary -->
+  <div class="col-lg-5 h-100 d-flex flex-column gap-2">
+
+    <!-- Book by department -->
+    <div class="card">
+      <div class="card-header-clean">
+        <h5><i class="bi bi-hospital me-1" style="color:var(--accent);"></i>Book by Department</h5>
+      </div>
+      <div class="card-body-pad">
+        <div class="row g-1">
+          {% for dept in depts[:6] %}
+          <div class="col-6">
+            <a class="qa-btn" href="{{ url_for('patient_department_doctors', dept_id=dept.id) }}"
+              style="font-size:.72rem;padding:5px 8px;">
+              <i class="bi bi-hospital qa-icon"></i>
+              <span>{{ dept.name }}</span>
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Medical history summary -->
+    <div class="card flex-grow-1" style="overflow:hidden;">
+      <div class="card-header-clean">
+        <h5><i class="bi bi-heart-pulse-fill me-1" style="color:var(--accent);"></i>My Health Profile</h5>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('patient_medical_history') }}">Edit</a>
+      </div>
+      <div class="card-body-pad">
+        {% if medical_history %}
+        {% if medical_history.blood_group %}
+        <div class="d-flex justify-content-between py-1 border-bottom" style="font-size:.78rem;">
+          <span class="text-muted">Blood Group</span>
+          <span class="badge badge-red fw-semibold">{{ medical_history.blood_group }}</span>
+        </div>
+        {% endif %}
+        {% if medical_history.allergies %}
+        <div class="d-flex justify-content-between py-1 border-bottom" style="font-size:.78rem;">
+          <span class="text-muted">Allergies</span>
+          <span class="fw-medium">{{ medical_history.allergies[:30] }}{% if medical_history.allergies|length > 30 %}…{% endif %}</span>
+        </div>
+        {% endif %}
+        {% if medical_history.chronic_conditions %}
+        <div class="d-flex justify-content-between py-1 border-bottom" style="font-size:.78rem;">
+          <span class="text-muted">Conditions</span>
+          <span class="fw-medium">{{ medical_history.chronic_conditions[:30] }}{% if medical_history.chronic_conditions|length > 30 %}…{% endif %}</span>
+        </div>
+        {% endif %}
+        <a class="btn btn-accent btn-sm w-100 mt-2" href="{{ url_for('patient_diagnoses') }}">
+          <i class="bi bi-clipboard2-pulse me-1"></i>Past Diagnoses
+        </a>
+        {% else %}
+        <div class="text-center py-2">
+          <div style="font-size:1.6rem;margin-bottom:4px;">🩺</div>
+          <div class="text-muted small mb-2">No medical history on file.</div>
+          <a class="btn btn-accent btn-sm w-100" href="{{ url_for('patient_medical_history') }}">
+            <i class="bi bi-plus-lg me-1"></i>Add Medical History
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

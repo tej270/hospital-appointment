@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Header -->
+<div class="card card-soft mb-3">
+    <div class="card-body d-flex flex-wrap gap-3 align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+            <div class="stat p-3 d-inline-flex align-items-center justify-content-center">
+                <i class="bi bi-person-lines-fill fs-4"></i>
+            </div>
+            <div>
+                <div class="h5 mb-0">Patient Record — {{ patient.name }}</div>
+                <div class="text-muted small">All diagnoses and prescriptions from your appointments</div>
+            </div>
+        </div>
+        <a class="btn btn-outline-primary" href="{{ url_for('doctor_patients') }}">
+            <i class="bi bi-arrow-left me-1"></i>Patient List
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Left: Patient Profile + Medical History -->
+    <div class="col-lg-4">
+        <div class="card card-soft mb-3">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                        style="width:56px;height:56px;background:linear-gradient(135deg,#6D5EF1,#06B6D4);flex-shrink:0;">
+                        <i class="bi bi-person-fill fs-3 text-white"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold fs-5">{{ patient.name }}</div>
+                        <div class="text-muted small">{{ patient.email }}</div>
+                        {% if patient.phone %}
+                        <div class="text-muted small"><i class="bi bi-telephone me-1"></i>{{ patient.phone }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <h6 class="text-muted text-uppercase small fw-semibold mb-3">Medical Profile</h6>
+                {% if medical_history %}
+                <div class="d-flex flex-column gap-2 small">
+                    {% if medical_history.blood_group %}
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Blood Group</span>
+                        <span class="badge text-bg-danger">{{ medical_history.blood_group }}</span>
+                    </div>
+                    {% endif %}
+                    {% if medical_history.allergies %}
+                    <div>
+                        <div class="text-muted mb-1">Known Allergies</div>
+                        <div class="p-2 rounded" style="background:var(--bs-warning-bg-subtle,#fff9db);">
+                            {{ medical_history.allergies }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if medical_history.chronic_conditions %}
+                    <div>
+                        <div class="text-muted mb-1">Chronic Conditions</div>
+                        <div class="p-2 rounded" style="background:var(--bs-info-bg-subtle,#cff4fc);">
+                            {{ medical_history.chronic_conditions }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if medical_history.notes %}
+                    <div>
+                        <div class="text-muted mb-1">Additional Notes</div>
+                        <div class="p-2 rounded border">{{ medical_history.notes }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <p class="text-muted small fst-italic mb-0">
+                    This patient has not filled in their medical history yet.
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick stats -->
+        <div class="card card-soft">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase small fw-semibold mb-3">Stats (With You)</h6>
+                <div class="d-flex flex-column gap-2 small">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Total Appointments</span>
+                        <span class="fw-semibold">{{ appts|length }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Completed</span>
+                        <span class="fw-semibold text-success">{{
+                            appts|selectattr('status','eq','COMPLETED')|list|length }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">With Prescription</span>
+                        <span class="fw-semibold" style="color:#6D5EF1">{{ appts|selectattr('prescription')|list|length
+                            }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Appointment & Prescription History -->
+    <div class="col-lg-8">
+        <div class="card card-soft">
+            <div class="card-body">
+                <h5 class="mb-4"><i class="bi bi-clock-history me-2"></i>Appointment History &amp; Diagnoses</h5>
+
+                {% if not appts %}
+                <p class="text-muted mb-0">No appointments found.</p>
+                {% else %}
+                <div class="d-flex flex-column gap-3">
+                    {% for a in appts %}
+                    <div class="border rounded-3 overflow-hidden">
+                        <div class="p-3 d-flex flex-wrap gap-3 justify-content-between align-items-center"
+                            style="background:var(--bs-light)">
+                            <div class="d-flex gap-4 flex-wrap align-items-center">
+                                <div>
+                                    <div class="fw-semibold">{{ a.start_dt.strftime("%d %b %Y, %H:%M") }}</div>
+                                    <div class="text-muted small"><i class="bi bi-ticket me-1"></i>{{ a.token_number }}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="text-muted small">{{ a.department.name }} • {{ a.room.name }}</div>
+                                    <div class="text-muted small">Reason: {{ a.reason or "—" }}</div>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2 align-items-center">
+                                <span class="badge
+                      {% if a.status == 'BOOKED' %}text-bg-success
+                      {% elif a.status == 'CANCELLED' %}text-bg-secondary
+                      {% else %}text-bg-info{% endif %}">{{ a.status }}</span>
+                                {% if a.prescription %}
+                                <span class="badge text-bg-light border"><i
+                                        class="bi bi-prescription2 me-1"></i>Rx</span>
+                                {% endif %}
+                                <a class="btn btn-outline-dark btn-sm"
+                                    href="{{ url_for('appointment_receipt', appt_id=a.id) }}">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+                                </a>
+                            </div>
+                        </div>
+
+                        {% if a.prescription %}
+                        <div class="p-3 border-top">
+                            <div class="row g-3 small">
+                                <div class="col-md-4">
+                                    <div class="text-muted fw-semibold text-uppercase small mb-1">Diagnosis</div>
+                                    <p class="mb-0">{{ a.prescription.diagnosis }}</p>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-muted fw-semibold text-uppercase small mb-1">Medications</div>
+                                    <p class="mb-0" style="white-space:pre-line;">{{ a.prescription.medications }}</p>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-muted fw-semibold text-uppercase small mb-1">Advice</div>
+                                    <p class="mb-0">{{ a.prescription.advice or "—" }}</p>
+                                </div>
+                            </div>
+                            {% if a.rating %}
+                            <div class="mt-2 pt-2 border-top d-flex align-items-center gap-2">
+                                <span class="text-warning">
+                                    {% for i in range(a.rating.rating) %}★{% endfor %}
+                                    {% for i in range(5 - a.rating.rating) %}☆{% endfor %}
+                                </span>
+                                <span class="small text-muted">
+                                    "{{ a.rating.review or 'No written review.' }}"
+                                </span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        {% if a.status == 'COMPLETED' %}
+                        <div class="p-3 border-top">
+                            <a class="btn btn-outline-success btn-sm"
+                                href="{{ url_for('add_prescription', appt_id=a.id) }}">
+                                <i class="bi bi-prescription2 me-1"></i>Add Prescription
+                            </a>
+                        </div>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

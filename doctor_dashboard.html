@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .star { font-size: .65rem; }
+  .star-filled { color: #f59e0b; }
+  .star-empty  { color: #d1d5db; }
+</style>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.pbar-dynamic').forEach(function (el) {
+      el.style.width = el.dataset.w + '%';
+    });
+  });
+</script>
+
+<!-- Page header -->
+<div class="d-flex align-items-center justify-content-between mb-2">
+  <div>
+    <div class="section-title">Doctor Dashboard</div>
+    <div class="section-subtitle">Dr. {{ current_user.name }} — practice overview</div>
+  </div>
+  <div class="d-flex gap-1">
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('doctor_schedule') }}">
+      <i class="bi bi-clock me-1"></i>Schedule
+    </a>
+    <a class="btn btn-accent btn-sm" href="{{ url_for('doctor_appointments') }}">
+      <i class="bi bi-calendar-check me-1"></i>All Appointments
+    </a>
+  </div>
+</div>
+
+<!-- Stat cards -->
+<div class="row g-2 mb-2">
+  <div class="col-3">
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <div>
+          <div class="stat-card-val">{{ total_appts }}</div>
+          <div class="stat-card-lbl">Total Appts</div>
+        </div>
+        <div class="stat-card-icon ic-blue"><i class="bi bi-calendar-check-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-3">
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <div>
+          <div class="stat-card-val">{{ completed_appts }}</div>
+          <div class="stat-card-lbl">Completed</div>
+        </div>
+        <div class="stat-card-icon ic-green"><i class="bi bi-check-circle-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-3">
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <div>
+          <div class="stat-card-val">{{ unique_patients }}</div>
+          <div class="stat-card-lbl">Patients</div>
+        </div>
+        <div class="stat-card-icon ic-teal"><i class="bi bi-people-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-3">
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <div>
+          <div class="stat-card-val">{% if avg_rating %}{{ avg_rating }}{% else %}—{% endif %}</div>
+          <div class="stat-card-lbl">Avg Rating</div>
+        </div>
+        <div class="stat-card-icon ic-amber"><i class="bi bi-star-fill"></i></div>
+      </div>
+      {% if review_count %}
+      <div class="d-flex align-items-center gap-1" style="margin-top:1px;">
+        {% for i in range(1,6) %}
+        <span class="star {% if avg_rating and i <= avg_rating|round %}star-filled{% else %}star-empty{% endif %}">★</span>
+        {% endfor %}
+        <span style="font-size:.6rem;color:var(--muted);">{{ review_count }}r</span>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Main grid -->
+<div class="row g-2" style="height:calc(100vh - 195px);">
+
+  <!-- LEFT: Upcoming appointments + Schedule -->
+  <div class="col-lg-7 h-100 d-flex flex-column gap-2">
+
+    <!-- Upcoming Booked Appointments -->
+    <div class="card" style="overflow:hidden;">
+      <div class="card-header-clean">
+        <h5><i class="bi bi-calendar-event-fill me-1" style="color:var(--accent);"></i>Upcoming Appointments
+          <span class="badge badge-teal ms-1">{{ upcoming|length }}</span>
+        </h5>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('doctor_appointments') }}">View all</a>
+      </div>
+      <div class="card-body-pad">
+        {% if not upcoming %}
+        <div class="text-center py-2">
+          <div style="font-size:1.4rem;margin-bottom:4px;">📅</div>
+          <div class="text-muted small">No patient bookings yet for today or later.</div>
+        </div>
+        {% else %}
+        {% for a in upcoming[:3] %}
+        <div class="appt-item">
+          <div class="appt-date-box">
+            <div class="day">{{ a.start_dt.day }}</div>
+            <div class="mon">{{ a.start_dt.strftime("%b") }}</div>
+          </div>
+          <div class="appt-info">
+            <div class="title">{{ a.patient.name }}</div>
+            <div class="sub"><i class="bi bi-clock me-1"></i>{{ a.start_dt.strftime("%H:%M") }} · <i class="bi bi-building me-1"></i>{{ a.room.name }}</div>
+          </div>
+          <div class="text-end">
+            <span class="badge badge-green d-block mb-1" style="font-size:.6rem;">{{ a.status }}</span>
+            <span class="badge badge-grey" style="font-size:.58rem;">#{{ a.token_number[-6:] }}</span>
+          </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- My Upcoming Schedule Windows -->
+    <div class="card flex-grow-1" style="overflow:hidden;">
+      <div class="card-header-clean">
+        <h5><i class="bi bi-clock-fill me-1" style="color:var(--accent);"></i>My Upcoming Schedule
+          <span class="badge badge-blue ms-1">{{ upcoming_slots|length }}</span>
+        </h5>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('doctor_schedule') }}">Manage</a>
+      </div>
+      <div class="card-body-pad">
+        {% if not upcoming_slots %}
+        <div class="text-center py-3">
+          <div style="font-size:1.6rem;margin-bottom:4px;">🗓️</div>
+          <div class="text-muted small">No upcoming schedule windows.</div>
+          <a class="btn btn-accent btn-sm mt-2" href="{{ url_for('doctor_schedule') }}">Add Schedule</a>
+        </div>
+        {% else %}
+        {% for s in upcoming_slots %}
+        <div class="appt-item">
+          <div class="appt-date-box" style="background:rgba(59,130,246,.10);">
+            <div class="day" style="color:#2563eb;">{{ s.start_dt.day }}</div>
+            <div class="mon">{{ s.start_dt.strftime("%b") }}</div>
+          </div>
+          <div class="appt-info">
+            <div class="title">{{ s.start_dt.strftime("%H:%M") }} – {{ s.end_dt.strftime("%H:%M") }}</div>
+            <div class="sub"><i class="bi bi-hospital me-1"></i>{{ s.department.name }} · <i class="bi bi-building me-1"></i>{{ s.room.name }}</div>
+          </div>
+          <div class="text-end" style="min-width:70px;">
+            <span class="badge badge-green d-block mb-1" style="font-size:.6rem;">{{ s._sub_free }} free</span>
+            <span class="badge badge-grey" style="font-size:.58rem;">{{ s._sub_booked }} booked</span>
+          </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: Metrics + Quick links -->
+  <div class="col-lg-5 h-100 d-flex flex-column gap-2">
+
+    <!-- Practice metrics -->
+    <div class="card">
+      <div class="card-header-clean">
+        <h5><i class="bi bi-bar-chart-fill me-1" style="color:var(--accent);"></i>Practice Metrics</h5>
+      </div>
+      <div class="card-body-pad d-flex flex-column gap-2">
+        {% if total_appts > 0 %}
+        <div>
+          <div class="d-flex justify-content-between" style="font-size:.72rem;margin-bottom:2px;">
+            <span class="text-muted">Completion Rate</span>
+            <span class="fw-semibold" style="color:#16a34a;">{{ ((completed_appts / total_appts) * 100) | round | int }}%</span>
+          </div>
+          {% set cp = ((completed_appts/total_appts)*100)|round|int %}
+          <div class="progress progress-thin">
+            <div class="progress-bar bg-success pbar-dynamic" data-w="{{ cp }}"></div>
+          </div>
+        </div>
+        {% endif %}
+        <div class="row g-2">
+          {% if current_user.consultation_fee %}
+          <div class="col-6">
+            <div class="p-2 rounded-2" style="background:rgba(43,191,179,.08);border:1px solid rgba(43,191,179,.2);">
+              <div style="font-size:.65rem;color:var(--muted);">Consultation Fee</div>
+              <div class="fw-bold" style="font-size:1rem;color:var(--accent-2);">₹{{ "%.0f"|format(current_user.consultation_fee) }}</div>
+            </div>
+          </div>
+          {% endif %}
+          {% if avg_rating %}
+          <div class="col-6">
+            <div class="p-2 rounded-2" style="background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);">
+              <div style="font-size:.65rem;color:var(--muted);">Patient Rating</div>
+              <div class="fw-bold" style="font-size:1rem;color:#d97706;">{{ avg_rating }} ★</div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick links -->
+    <div class="card flex-grow-1" style="overflow:hidden;">
+      <div class="card-header-clean">
+        <h5>Quick Links</h5>
+      </div>
+      <div class="card-body-pad d-flex flex-column gap-1">
+        <a class="qa-btn" href="{{ url_for('doctor_patients') }}"><i class="bi bi-people-fill qa-icon"></i>My Patients</a>
+        <a class="qa-btn" href="{{ url_for('doctor_appointments') }}"><i class="bi bi-list-check qa-icon"></i>All Appointments</a>
+        <a class="qa-btn" href="{{ url_for('doctor_schedule') }}"><i class="bi bi-clock-fill qa-icon"></i>Manage Schedule</a>
+        <a class="qa-btn" href="{{ url_for('doctor_calendar') }}"><i class="bi bi-calendar-week-fill qa-icon"></i>Weekly Calendar</a>
+        <a class="qa-btn" href="{{ url_for('settings') }}"><i class="bi bi-gear-fill qa-icon"></i>Account Settings</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
